@@ -13,7 +13,7 @@ All equation numbers below are **PDF-printed** equation numbers verified visuall
 | `js06_eq32_eq35_exact` | K. Jacobs and D. A. Steck, `arXiv:quant-ph/0611067` | PDF pp. 5–6, Eqs. (32) and (35) | Confirms exact equivalence $-k[X,[X,\rho]] = \mathcal{D}[\sqrt{2k}X](\rho)$ and $\sqrt{2k}(X\rho+\rho X - 2\langle X\rangle\rho) = \mathcal{H}[\sqrt{2k}X](\rho)$ (`defect = 0`). | `False` (exact) |
 | `pc6592_slh_sign_check` | Accepted Physics Commons Issue `#6592` (`QingyunQian`, `OpenProblemHunter@e392ba1892808afc52181dd31f1200a785295524`) | `proof.md`, return-port derivation | Independently verifies $\mathcal{D}[iG + f](\rho) - i[-Gf, \rho] = \mathcal{D}[G](\rho) - i[-2fG, \rho]$ (`defect = 0`). Credits `#6592`'s photon-count cyclic counter construction as exact and disjoint from this work. | `False` (exact) |
 
-## 2. `manual_reading_only` (`8` citations)
+## 2. `manual_reading_only` (`10` citations)
 
 1. **K. Jacobs**, *Twenty open problems in quantum control*, `arXiv:1304.0819v3` (2014), PDF pp. 3–4, Problem 3 (Sec. II.A) — Exact problem statement, CFC vs MBC comparison (Table I, PDF p. 3), Eqs. (1)–(2) (PDF p. 4).
 2. **J. Combes, J. Kerckhoff, and M. Sarovar**, *The SLH framework for modeling quantum input-output networks*, Adv. Phys.: X **2**, 784 (2017), `arXiv:1611.00375` — Modular SLH review (abstract page opened).

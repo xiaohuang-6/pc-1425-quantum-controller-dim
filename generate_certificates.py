@@ -147,12 +147,59 @@ def cert_theorem1() -> dict:
             "compression_ratio_M_over_dC": f"{M / dC:.4f}",
         })
 
+    # Corollary 1.1 unit-pulse counterexample: (M=7, dC=3, {0,1,3}), u_j = delta_{j,0}
+    M7, dC7, pts7 = 7, 3, [0, 1, 3]
+    u7 = [1] + [0] * (M7 - 1)
+    Uhat7 = [sp.Rational(1, M7)] * M7
+    FC7 = sp.Matrix(
+        dC7, dC7,
+        lambda aa, bb: (-sp.Rational(1, 2) * Uhat7[0] if aa == bb
+                        else -sp.Rational(dC7, 2) * Uhat7[(pts7[bb] - pts7[aa]) % M7]),
+    )
+    psi0_7 = sp.Matrix([1, 1, 1]) / sp.sqrt(3)
+    fc7_rank1_ok = (FC7 == sp.Rational(1, 7) * sp.eye(3) - sp.Rational(9, 14) * (psi0_7 * psi0_7.H))
+    ws = sp.symbols("w")
+    cyc7 = sum(ws**t for t in range(M7))
+    vars7 = []
+    mean_ok7 = True
+    for j in range(M7):
+        s_p = sum(ws**((pts7[aa] * j) % M7) for aa in range(dC7))
+        sb_p = sum(ws**((-pts7[aa] * j) % M7) for aa in range(dC7))
+        ssb = sum(coeff * ws**(exp[0] % M7) for exp, coeff in sp.Poly(sp.expand(s_p * sb_p), ws).terms())
+        ov2 = sp.rem(ssb, cyc7, ws) / (dC7**2)
+        mean_F = sp.Rational(1, 7) - sp.Rational(9, 14) * ov2
+        if -2 * mean_F != u7[j]:
+            mean_ok7 = False
+        vars7.append(sp.Rational(9, 14)**2 * ov2 * (1 - ov2))
+    ov_ok7 = True
+    for j in range(M7):
+        for k in range(M7):
+            if j == k:
+                continue
+            s_p = sum(ws**((pts7[aa] * (k - j)) % M7) for aa in range(dC7))
+            sb_p = sum(ws**((-pts7[aa] * (k - j)) % M7) for aa in range(dC7))
+            ssb = sum(coeff * ws**(exp[0] % M7) for exp, coeff in sp.Poly(sp.expand(s_p * sb_p), ws).terms())
+            if sp.rem(ssb, cyc7, ws) / (dC7**2) != sp.Rational(dC7 - 1, dC7**2):
+                ov_ok7 = False
+    unit_pulse_cert = {
+        "M": M7,
+        "dC": dC7,
+        "pts": pts7,
+        "fc_equals_I7_minus_9_14_proj": bool(fc7_rank1_ok),
+        "mean_drive_exact": bool(mean_ok7),
+        "var_at_j0": str(vars7[0]),
+        "vars_at_j1_to_6": [str(v) for v in vars7[1:]],
+        "distinct_overlap_sq_exact": bool(ov_ok7),
+        "distinct_overlap_sq_val": str(sp.Rational(dC7 - 1, dC7**2)),
+    }
+
     return {
         "pure_coherent_qubit": pure_case,
         "classical_mixed_qubit": mixed_case,
         "noncommuting_3x3_with_HC_exact": d3_law_exact,
         "noncommuting_3x3_varF": str(varF3),
         "sidon_difference_sets": sidon_certs,
+        "sidon_unit_pulse_M7": unit_pulse_cert,
     }
 
 
@@ -224,10 +271,47 @@ def cert_theorem2() -> dict:
             "exact_dimension_lower_bound": M,
         })
 
+    # Theorem 2 remark: isolated return-port channel equality forces Var(F_C)=0 for non-scalar G
+    # Test on G = Z, X = |0><1|, arbitrary FC, HC != 0, idle D[J], pure psiC
+    I2 = sp.eye(2)
+    Z2 = sp.Matrix([[1, 0], [0, -1]])
+    FC_r = sp.Matrix([[sp.Rational(1, 3), sp.Rational(2, 5)], [sp.Rational(2, 5), -sp.Rational(1, 4)]])
+    HC_r = sp.Matrix([[0, sp.I], [-sp.I, 1]])
+    J_r = sp.Matrix([[0, sp.Rational(1, 2)], [0, 0]])
+    psiC_r = sp.Matrix([sp.Rational(3, 5), sp.Rational(4, 5)])
+    rC_r = psiC_r * psiC_r.H
+    eta_r = sp.symbols("eta", positive=True)
+    Lr1_r = kron(I2, eta_r * FC_r)
+    Lr2_r = kron(sp.I * Z2 / eta_r, I2)
+    Hr_r = (Lr2_r.H * Lr1_r - Lr1_r.H * Lr2_r) / (2 * sp.I) + kron(I2, HC_r)
+    Lret_r = lambda r: -sp.I * (Hr_r * r - r * Hr_r) + D_sp(Lr1_r + Lr2_r, r) + D_sp(kron(I2, J_r), r)
+    u0_r = -2 * sp.simplify((FC_r * rC_r).trace())
+    drC0_r = -sp.I * (HC_r * rC_r - rC_r * HC_r) + eta_r**2 * D_sp(FC_r, rC_r) + D_sp(J_r, rC_r)
+    udot0_r = sp.simplify(-2 * (FC_r * drC0_r).trace())
+    varF_r = sp.simplify((FC_r * FC_r * rC_r).trace() - (FC_r * rC_r).trace() ** 2)
+    Lt_r = lambda r: -sp.I * (u0_r * Z2 * r - r * u0_r * Z2) + D_sp(Z2 / eta_r, r)
+    E12 = sp.Matrix([[0, 1], [0, 0]])
+    r1_r = Lret_r(kron(E12, rC_r))
+    r2_r = Lret_r(r1_r)
+    o1_r_ok = all(sp.simplify(e) == 0 for e in (ptr_C_sp(r1_r, 2, 2) - Lt_r(E12)))
+    o2_err_r = sp.simplify(sp.Rational(1, 2) * (ptr_C_sp(r2_r, 2, 2) - Lt_r(Lt_r(E12))))
+    o2_exp_r = sp.simplify(-sp.Rational(1, 2) * sp.I * udot0_r * (Z2 * E12 - E12 * Z2) + 4 * varF_r * D_sp(Z2, E12))
+    o2_r_ok = all(sp.simplify(e) == 0 for e in (o2_err_r - o2_exp_r))
+    re_part_r = sp.simplify(sp.re(o2_err_r[0, 1]))
+    re_kills_varF = bool(sp.simplify(re_part_r + 8 * varF_r) == 0 and varF_r > 0)
+    isolated_ret_check = {
+        "o1_equals_target": bool(o1_r_ok),
+        "o2_matches_udot_and_varF": bool(o2_r_ok),
+        "varF_exact": str(varF_r),
+        "o2_01_real_part": str(re_part_r),
+        "real_part_equals_minus_8_varF": re_kills_varF,
+    }
+
     return {
         "dirichlet_sidelobes_80dps": dir_cases,
         "gaussian_clock_M64_80dps": clk_cases,
         "exact_shift_filtration_checks": filt_checks,
+        "isolated_return_port_channel_check": isolated_ret_check,
     }
 
 
@@ -239,6 +323,7 @@ def cert_theorem3() -> dict:
         a[n - 1, n] = sp.sqrt(n)
     ad = a.H
     x = (a + ad) / sp.sqrt(2)
+    p = (a - ad) / (sp.I * sp.sqrt(2))
     I2 = sp.eye(2)
     IN = sp.eye(N)
     Z = sp.Matrix([[1, 0], [0, -1]])
@@ -266,20 +351,26 @@ def cert_theorem3() -> dict:
     dx_t = kron(I2, -gam * x) + kron(-2 * sp.sqrt(gam * lam) * Z, IN)
     dx2 = sp.simplify(Ldag(kron(I2, x * x), Hc, Ltot))
     dx2_t = kron(I2, -2 * gam * x * x + gam * IN) + kron(-4 * sp.sqrt(gam * lam) * Z, x)
+    dp = sp.simplify(Ldag(kron(I2, p), Hc, Ltot))
+    dp_t = kron(I2, -gam * p)
+    dp2 = sp.simplify(Ldag(kron(I2, p * p), Hc, Ltot))
+    dp2_t = kron(I2, -2 * gam * p * p + gam * IN)
 
     G = X / 2
     Lr1 = kron(I2, mu * x)
     Lr2 = kron(sp.I * G, IN)
     Hr = (Lr2.H * Lr1 - Lr1.H * Lr2) / (2 * sp.I)
     drx = sp.simplify(Ldag(kron(I2, x), Hr, Lr1 + Lr2))
+    drp = sp.simplify(Ldag(kron(I2, p), Hr, Lr1 + Lr2))
+    drp2 = sp.simplify(Ldag(kron(I2, p * p), Hr, Lr1 + Lr2))
     drZ = sp.simplify(Ldag(kron(Z, IN), Hr, Lr1 + Lr2))
     drZ_t = kron(-2 * mu * Y, x) + kron(-sp.Rational(1, 2) * Z, IN)
 
-    # 80-dps Poisson tail bound for Fock cutoff vs Gaussian Weyl strip estimate
+    # 80-dps Poisson tail bound for Fock cutoff vs open-loop (mu=0) Gaussian Weyl strip heuristic
+    # NOTE: Matching plant-channel dimension bounds (diamond-norm upper and Holevo lower) are WITHDRAWN in revision 1.
     tail_rows = []
     for nbar_i in [4, 9, 16, 25, 100]:
         nb = mp.mpf(nbar_i)
-        # First dC with 2 * P(Poisson(nb) >= dC) <= 1e-4
         cdf = mp.mpf(0)
         d_fock_1e4 = -1
         for k in range(max(400, 4 * nbar_i)):
@@ -288,36 +379,35 @@ def cert_theorem3() -> dict:
             if 2 * (1 - cdf) <= mp.mpf("1e-4"):
                 d_fock_1e4 = k + 1
                 break
-        # Gaussian Weyl phase-space area count: (2*R)*(2*pmax)/(2*pi) with R = sqrt(2*nb) + sqrt(2*ln(1/eps)), pmax = sqrt(ln(1/eps))
         eps = mp.mpf("1e-4")
         le = mp.log(1 / eps)
         R = mp.sqrt(2 * nb) + mp.sqrt(2 * le)
         pmax = mp.sqrt(le)
         weyl_d = (2 * R) * (2 * pmax) / (2 * mp.pi)
-        # Holevo lower bound factor sqrt(1 + 2*nbar) (since SNR = (2*sqrt(lam/gam))^2 / (1/2) = 8*lam/gam = 4*nbar)
-        snr_iv = mp.iv.mpf(4 * nbar_i)
-        holevo_bits_iv = mp.iv.log(1 + snr_iv) / (2 * mp.iv.log(2))
-        holevo_dim_iv = mp.iv.sqrt(1 + snr_iv)
         tail_rows.append({
             "nbar": nbar_i,
             "d_fock_poisson_2tail_1e4": d_fock_1e4,
-            "weyl_strip_estimate_1e4": f"{float(weyl_d):.3f}",
-            "snr_exact": 4 * nbar_i,
-            "holevo_bits_iv": iv_str(holevo_bits_iv),
-            "holevo_dim_sqrt_1pSNR_iv": iv_str(holevo_dim_iv),
+            "weyl_strip_heuristic_1e4": f"{float(weyl_d):.3f}",
         })
 
     # Markovian Wiseman-Milburn limit check: steady-state photon number nbar = 2*lam/gam -> 0
-    chi, lamsym, gamsym = sp.symbols("chi lam gam", positive=True)
-    # Set g = chi * sqrt(gam), mu = -g/2 = -chi*sqrt(gam)/2 -> effective WM drive -2*mu*x = -chi*dY/dt!
+    lamsym, gamsym = sp.symbols("lam gam", positive=True)
     wm_nbar = sp.simplify(2 * lamsym / gamsym)
+    binary_qnd_ceiling = float(mp.log(2, 2))
     return {
         "heisenberg_dx_interior_exact": interior_zero(dx - dx_t),
         "heisenberg_dx2_interior_exact": interior_zero(dx2 - dx2_t),
+        "heisenberg_dp_interior_exact": interior_zero(dp - dp_t),
+        "heisenberg_dp2_interior_exact": interior_zero(dp2 - dp2_t),
         "return_port_x_backaction_zero": all(sp.simplify(e) == 0 for e in drx),
+        "return_port_p_backaction_zero": interior_zero(drp),
+        "return_port_dp2_diffusion_exact": interior_zero(drp2 - kron(I2, mu**2 * IN)),
         "return_port_dZ_interior_exact": interior_zero(drZ - drZ_t),
         "wm_limit_nbar_expr": str(wm_nbar),
-        "poisson_vs_weyl_holevo_80dps": tail_rows,
+        "binary_qnd_holevo_ceiling_bits": binary_qnd_ceiling,
+        "matching_plant_channel_bounds_withdrawn": True,
+        "poisson_vs_weyl_heuristic_80dps": tail_rows,
+        "withdrawal_note": "Matching plant-channel upper/lower dimension bounds withdrawn in revision 1: binary QND carries <=1 bit, plant recovery must be proved, and Weyl strip is an open-loop (mu=0) Gaussian-envelope heuristic without a finite-horizon diamond-norm bound.",
     }
 
 
@@ -500,17 +590,166 @@ def cert_theorem5() -> dict:
             row_out["tail_after_d4"] = f"{float(1 - mp.fsum(ev_w[:4])):.3e}"
         out_rows.append(row_out)
 
-    # Analytic proof certificate: for w in [0,1], 2-mode mixture sqrt(w u + (1-w) v) is analytic in a Bernstein ellipse
-    # around [0,1] whenever r_sep = (u+v)/|u-v| > 1. Here check explicit Bernstein-rho for u=(1-a)a^n, v=(1-b)b^n!
-    # At n=0: u_0=0.2, v_0=0.8 -> (u+v)/|u-v| = 1/0.6 = 5/3!
-    # At n >= 1: (1-a)a^n/(1-b)b^n = (1/4)*4^n >= 1! Worst Bernstein radius is rho_B = c + sqrt(c^2 - 1) with c=5/3 -> 3!
+    # Full-[0,1] single-mode n=0 Bernstein radius (note: inf_n rho_n([0,1]) = 1 as w_*^(n) -> 0^-)
     c_val = mp.iv.mpf(1) / mp.iv.mpf("0.6")
     rho_B = c_val + mp.iv.sqrt(c_val**2 - 1)
+
+    # Uniform Bernstein-ellipse radius on the REACHABLE posterior range [p0, 1] across ALL n >= 0!
+    reachable_certs = []
+    for p0_s, a_s, b_s in [("0.5", "0.8", "0.2"), ("0.5", "0.9", "0.5")]:
+        p0_iv, a_iv, b_iv = mp.iv.mpf(p0_s), mp.iv.mpf(a_s), mp.iv.mpf(b_s)
+        tp_iv = mp.iv.mpf(1) + 2 * (1 - a_iv) / ((a_iv - b_iv) * (1 - p0_iv))
+        tm_iv = (1 + p0_iv) / (1 - p0_iv)
+        tstar_iv = tp_iv if float(tp_iv.b) <= float(tm_iv.a) else tm_iv
+        rhostar_iv = tstar_iv + mp.iv.sqrt(tstar_iv**2 - 1)
+        # Check all n = 0..39 directly
+        p0_m, a_m, b_m = mp.mpf(p0_s), mp.mpf(a_s), mp.mpf(b_s)
+        min_rho_n = mp.inf
+        for n in range(40):
+            un = (1 - a_m) * a_m**n
+            vn = (1 - b_m) * b_m**n
+            if abs(un - vn) < mp.mpf("1e-60"):
+                continue
+            wstar = -vn / (un - vn)
+            tn = abs((2 * wstar - (1 + p0_m)) / (1 - p0_m))
+            rhon = tn + mp.sqrt(tn**2 - 1)
+            if rhon < min_rho_n:
+                min_rho_n = rhon
+        rt = mp.mpf("0.9") * mp.mpf(rhostar_iv._mpi_[0])
+        Wsum = 1 + (1 - p0_m) / 2 * (rt + 1 / rt)
+        eps_b = {f"d{d}": f"{float(2 * mp.sqrt(Wsum) / (rt - 1) * rt**(-(d - 1))):.6e}" for d in [4, 8, 16]}
+        reachable_certs.append({
+            "p0": p0_s, "a": a_s, "b": b_s,
+            "t_plus_iv": iv_str(tp_iv),
+            "t_minus_iv": iv_str(tm_iv),
+            "rho_star_iv": iv_str(rhostar_iv),
+            "min_rho_n_first40_ge_rho_star": bool(min_rho_n >= mp.mpf(rhostar_iv._mpi_[0]) - mp.mpf("1e-50")),
+            "rho_tilde": mp.nstr(rt, 16),
+            "W_sum_at_rho_tilde": mp.nstr(Wsum, 16),
+            "chebyshev_eps_bounds": eps_b,
+        })
+
+    # Exact global Kraus completeness check on N=8 basis truncation: K0 = sum |n><n+1|, K1 = |sigma0><0|
+    # Note: K0^dag K0 + K1^dag K1 = I exactly on all of l^2(N_0) (verified on |0>..|6> where |n+1> fits inside N=8).
+    N_k = 8
+    s0 = sp.Matrix([sp.sqrt(sp.Rational(1, 2) * sp.Rational(1, 5) * sp.Rational(4, 5)**nn
+                            + sp.Rational(1, 2) * sp.Rational(4, 5) * sp.Rational(1, 5)**nn) for nn in range(N_k)])
+    s0_nrm2 = sum(e**2 for e in s0)
+    # Use normalized s0 / sqrt(s0_nrm2) for exact identity on truncation
+    K0_s = sp.zeros(N_k, N_k)
+    for nn in range(N_k - 1):
+        K0_s[nn, nn + 1] = 1
+    K1_s = sp.zeros(N_k, N_k)
+    for nn in range(N_k):
+        K1_s[nn, 0] = s0[nn] / sp.sqrt(s0_nrm2)
+    kraus_comp = sp.simplify(K0_s.H * K0_s + K1_s.H * K1_s - sp.eye(N_k))
+    global_kraus_ok = all(sp.simplify(e) == 0 for e in kraus_comp)
+
+    # Explicit constructive CPTP completion (Kt0, R, Kt1) replay at T=8 for (0.5, 0.8, 0.2), pure mpmath!
+    old_dps = mp.mp.dps
+    mp.mp.dps = 30
+    try:
+        p0_m, a_m, b_m = mp.mpf("0.5"), mp.mpf("0.8"), mp.mpf("0.2")
+        M_tr, N_tr = 30, 100
+        w_tr = [(p0_m * a_m**k) / (p0_m * a_m**k + (1 - p0_m) * b_m**k) for k in range(M_tr)]
+        sig = mp.matrix(M_tr, N_tr)
+        for k in range(M_tr):
+            row = [w_tr[k] * (1 - a_m) * (a_m**n) + (1 - w_tr[k]) * (1 - b_m) * (b_m**n) for n in range(N_tr)]
+            rs = mp.fsum(row)
+            for n in range(N_tr):
+                sig[k, n] = mp.sqrt(row[n] / rs)
+        p1_tr = [sig[k, 0] ** 2 for k in range(M_tr)]
+        p0_tr = [1 - x for x in p1_tr]
+        # Top-d orthonormal basis in l^2 from eigenvectors of G_raw = sig * sig^T (M_tr x M_tr)
+        G_tr = sig * sig.T
+        ev_g, U_g = mp.eigsy(G_tr)
+        # eigsy returns ascending eigenvalues; keep largest 8 to form exact orthonormal rows in span
+        order = list(range(M_tr - 1, -1, -1))
+        cptp_rows = []
+        for dC in [2, 3, 4]:
+            # Orthonormal basis vectors B (dC x N_tr): row r = (sig^T * U_g[:, idx]) / sqrt(ev_g[idx])
+            B = mp.matrix(dC, N_tr)
+            for r in range(dC):
+                idx = order[r]
+                lam_r = ev_g[idx]
+                inv_s = 1 / mp.sqrt(lam_r)
+                for n in range(N_tr):
+                    B[r, n] = inv_s * mp.fsum([sig[k, n] * U_g[k, idx] for k in range(M_tr)])
+            # Exact projected Kraus ops: Kt0 = B K0 B^T, Kt1 = B K1 B^T
+            Kt0 = mp.matrix(dC, dC)
+            Kt1 = mp.matrix(dC, dC)
+            b_sig0 = [mp.fsum([B[r, n] * sig[0, n] for n in range(N_tr)]) for r in range(dC)]
+            for r in range(dC):
+                for c in range(dC):
+                    Kt0[r, c] = mp.fsum([B[r, n] * B[c, n + 1] for n in range(N_tr - 1)])
+                    Kt1[r, c] = b_sig0[r] * B[c, 0]
+            D_m = mp.eye(dC) - Kt0.T * Kt0 - Kt1.T * Kt1
+            D_m = mp.mpf("0.5") * (D_m + D_m.T)
+            evD, VD = mp.eigsy(D_m)
+            sqD = mp.diag([mp.sqrt(max(mp.mpf(0), x)) for x in evD])
+            R_m = VD * sqD * VD.T
+            comp_def = max(abs((Kt0.T * Kt0 + R_m.T * R_m + Kt1.T * Kt1 - mp.eye(dC))[i, j])
+                           for i in range(dC) for j in range(dC))
+            # eps_d = max_{k < M_tr} ||Q_d |sigma_k>||
+            eps_d = mp.mpf(0)
+            for k in range(M_tr):
+                pn2 = mp.fsum([mp.fsum([B[r, n] * sig[k, n] for n in range(N_tr)]) ** 2 for r in range(dC)])
+                ed = mp.sqrt(max(mp.mpf(0), 1 - pn2))
+                if ed > eps_d:
+                    eps_d = ed
+            # Initial normalized state sh0
+            sh0 = mp.matrix(dC, 1)
+            nrm0 = mp.sqrt(mp.fsum([x * x for x in b_sig0]))
+            for r in range(dC):
+                sh0[r, 0] = b_sig0[r] / nrm0
+            P1d = mp.matrix([[B[i, 0] * B[j, 0] for j in range(dC)] for i in range(dC)])
+            # Exact T=8 word sweep (max age = 8 < M_tr = 30, matches M = infinity)
+            T_chk = 8
+            # Store lists of (age, pcl, rho) via breadth-first tree over 256 words
+            states = [(0, mp.mpf(1), sh0 * sh0.T)]
+            for _step in range(T_chk):
+                nxt = []
+                for age, pcl, rho in states:
+                    nxt.append((age + 1, pcl * p0_tr[age], Kt0 * rho * Kt0.T + R_m * rho * R_m.T))
+                    nxt.append((0, pcl * p1_tr[age], Kt1 * rho * Kt1.T))
+                states = nxt
+            tv = mp.mpf(0)
+            ew = mp.mpf(0)
+            for age, pcl, rho in states:
+                phat = mp.fsum([rho[i, i] for i in range(dC)])
+                tv += mp.mpf("0.5") * abs(pcl - phat)
+                if phat > 0:
+                    p1_hat = mp.fsum([(P1d * rho)[i, i] for i in range(dC)]) / phat
+                    w_raw = ((1 - b_m) - p1_hat) / (a_m - b_m)
+                    w_hat = min(mp.mpf(1), max(mp.mpf(0), w_raw))
+                else:
+                    w_hat = mp.mpf(0)
+                ew += pcl * abs(w_hat - w_tr[age])
+            delta_T = mp.sqrt(2) * (1 + T_chk) * eps_d
+            tv_bd = 2 * delta_T
+            ew_bd = (12 * delta_T + 2 * eps_d) / (a_m - b_m)
+            cptp_rows.append({
+                "dC": dC,
+                "cptp_completeness_defect": f"{float(comp_def):.3e}",
+                "eps_d_max_k30": f"{float(eps_d):.6e}",
+                "tv_T8": f"{float(tv):.6e}",
+                "tv_bound_T8": f"{float(tv_bd):.6e}",
+                "expected_w_err_T8": f"{float(ew):.6e}",
+                "expected_w_bound_T8": f"{float(ew_bd):.6e}",
+                "bounds_satisfied": bool(tv <= tv_bd and ew <= ew_bd and comp_def < mp.mpf("1e-24")),
+            })
+    finally:
+        mp.mp.dps = old_dps
+
     return {
         "cases_80dps": out_rows,
-        "bernstein_min_c_n0": iv_str(c_val),
-        "bernstein_rho_n0_iv": iv_str(rho_B),
-        "note": "For n>=1 ratios approach inf or 1; singular w endpoints lie outside [0,1] when p0 in (0,1), yielding geometric eigenvalue decay.",
+        "bernstein_min_c_n0_on_0_1": iv_str(c_val),
+        "bernstein_rho_n0_on_0_1_iv": iv_str(rho_B),
+        "inf_rho_n_on_0_1": "1.0",
+        "uniform_bernstein_on_reachable_interval": reachable_certs,
+        "global_kraus_completeness_exact": bool(global_kraus_ok),
+        "cptp_completion_T8_check": cptp_rows,
+        "note": "On [0,1] branch points approach 0^- so inf_n rho_n = 1; on the reachable range [p0,1] all branch points stay uniformly separated with rho_* = min(rho_+, rho_-) > 1, giving O(log(T/((a-b)eps))) uniform-in-M CPTP record TV and expected posterior readout bounds.",
     }
 
 

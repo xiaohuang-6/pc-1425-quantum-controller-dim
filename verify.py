@@ -141,9 +141,23 @@ def check_theorem1(certs: dict, cpp: dict) -> dict:
         assert sn["min_var_F"] > 0.01
         assert sn["max_choi_err_tau01_first4"] > 1e-4
 
+    # Independently verify Corollary 1.1 unit-pulse counterexample (M=7, dC=3, {0,1,3})
+    up = t1["sidon_unit_pulse_M7"]
+    assert up["fc_equals_I7_minus_9_14_proj"] is True
+    assert up["mean_drive_exact"] is True
+    assert up["distinct_overlap_sq_exact"] is True
+    assert sp.Rational(up["var_at_j0"]) == 0
+    assert all(sp.Rational(v) == sp.Rational(1, 14) for v in up["vars_at_j1_to_6"])
+    pts7 = [0, 1, 3]
+    FC7 = sp.Matrix(3, 3, lambda aa, bb: -sp.Rational(1, 14) if aa == bb else -sp.Rational(3, 14))
+    psi0_7 = sp.Matrix([1, 1, 1]) / sp.sqrt(3)
+    assert FC7 == sp.Rational(1, 7) * sp.eye(3) - sp.Rational(9, 14) * (psi0_7 * psi0_7.H)
+    assert sp.simplify((psi0_7.H * FC7 * FC7 * psi0_7)[0] - (psi0_7.H * FC7 * psi0_7)[0]**2) == 0
+
     return {
         "t1_impedances_checked": len(cpp["theorem1_backaction"]["impedance_sweep"]),
         "t1_sidon_cases_checked": len(sidon_cpp),
+        "t1_sidon_unit_pulse_var0_checked": True,
         "t1_tau2_coeff_verified": 4.0,
     }
 
@@ -213,8 +227,19 @@ def check_theorem2(certs: dict, cpp: dict) -> dict:
         assert row["eps_min_unitary_opt"] > 1e-4
         assert row["eps_min_unitary_opt"] <= row["dirichlet_err"] + 1e-6
 
+    # Independently check Theorem 2 remark: isolated return-port channel equality kills Var(F_C)
+    # Note: for G = Z (lambda_1 - lambda_2 = 2), tau^2 * 4 * Var(F_C) * D[Z](|0><1|) = tau^2 * (-8 Var(F_C)) |0><1|.
+    ir = t2["isolated_return_port_channel_check"]
+    assert ir["o1_equals_target"] is True
+    assert ir["o2_matches_udot_and_varF"] is True
+    assert ir["real_part_equals_minus_8_varF"] is True
+    varF_r = sp.Rational(ir["varF_exact"])
+    assert varF_r > 0
+    assert sp.Rational(ir["o2_01_real_part"]) == -8 * varF_r
+
     return {
         "t2_filtration_cases": len(t2["exact_shift_filtration_checks"]),
+        "t2_isolated_return_port_checked": True,
         "t2_unitary_trigger_cases": len(trig),
         "t2_dirichlet_cases": len(t2["dirichlet_sidelobes_80dps"]),
     }
@@ -224,16 +249,39 @@ def check_theorem3(certs: dict, cpp: dict) -> dict:
     t3 = certs["theorem3"]
     assert t3["heisenberg_dx_interior_exact"] is True
     assert t3["heisenberg_dx2_interior_exact"] is True
+    assert t3["heisenberg_dp_interior_exact"] is True
+    assert t3["heisenberg_dp2_interior_exact"] is True
     assert t3["return_port_x_backaction_zero"] is True
+    assert t3["return_port_p_backaction_zero"] is True
+    assert t3["return_port_dp2_diffusion_exact"] is True
     assert t3["return_port_dZ_interior_exact"] is True
+    assert t3["matching_plant_channel_bounds_withdrawn"] is True
+    assert abs(float(t3["binary_qnd_holevo_ceiling_bits"]) - float(mp.log(2, 2))) < 1e-12
 
-    # Independently verify Poisson 2-tail and Holevo lower bound
-    for row in t3["poisson_vs_weyl_holevo_80dps"]:
+    # Independently re-verify return-port momentum diffusion L_ret^dag(p^2) = mu^2 I on N=6 Fock interior
+    N = 6
+    a_m = sp.zeros(N, N)
+    for nn in range(1, N):
+        a_m[nn - 1, nn] = sp.sqrt(nn)
+    x_m = (a_m + a_m.H) / sp.sqrt(2)
+    p_m = (a_m - a_m.H) / (sp.I * sp.sqrt(2))
+    mu_s = sp.symbols("mu", positive=True)
+    X2 = sp.Matrix([[0, 1], [1, 0]])
+    Lr1 = sp.kronecker_product(sp.eye(2), mu_s * x_m)
+    Lr2 = sp.kronecker_product(sp.I * X2 / 2, sp.eye(N))
+    Hr = (Lr2.H * Lr1 - Lr1.H * Lr2) / (2 * sp.I)
+    Lt = Lr1 + Lr2
+    Op = sp.kronecker_product(sp.eye(2), p_m * p_m)
+    dp2_r = sp.I * (Hr * Op - Op * Hr) + Lt.H * Op * Lt - sp.Rational(1, 2) * (Lt.H * Lt * Op + Op * Lt.H * Lt)
+    diff_m = sp.simplify(dp2_r - sp.kronecker_product(sp.eye(2), mu_s**2 * sp.eye(N)))
+    for s in range(2):
+        for i in range(N - 2):
+            for j in range(N - 2):
+                assert sp.simplify(diff_m[s * N + i, s * N + j]) == 0
+
+    # Independently verify Poisson 2-tail (heuristic comparison only; plant-channel bounds withdrawn)
+    for row in t3["poisson_vs_weyl_heuristic_80dps"]:
         nb = row["nbar"]
-        assert row["snr_exact"] == 4 * nb
-        hdim = mp.iv.sqrt(1 + mp.iv.mpf(4 * nb))
-        assert abs(mp.mpf(hdim._mpi_[0]) - mp.mpf(row["holevo_dim_sqrt_1pSNR_iv"]["lo"])) < mp.mpf("1e-20")
-        # Verify d_fock_poisson_2tail_1e4 actually meets <= 1e-4 while d-1 exceeds 1e-4
         d = row["d_fock_poisson_2tail_1e4"]
         nb_mp = mp.mpf(nb)
         s_prev = mp.fsum([mp.exp(-nb_mp) * nb_mp**k / mp.factorial(k) for k in range(d - 1)])
@@ -241,7 +289,7 @@ def check_theorem3(certs: dict, cpp: dict) -> dict:
         assert 2 * (1 - s_prev) > mp.mpf("1e-4")
         assert 2 * (1 - s_cur) <= mp.mpf("1e-4")
 
-    # Verify C++17 FFT-DVR advantage over Fock truncation
+    # Verify finite-size C++17 FFT-DVR benchmark vs Fock truncation
     qnd = cpp["theorem3_homodyne_linear"]["qnd_branch_nbar16"]
     row26 = [r for r in qnd if r["dC"] == 26][0]
     gain_ratio = row26["fock_dx"] / max(row26["dvr_dx"], 1e-18)
@@ -253,9 +301,12 @@ def check_theorem3(certs: dict, cpp: dict) -> dict:
     assert cpp["theorem3_homodyne_linear"]["noncommuting_ref_fock16_diff"] < 1e-3
 
     return {
+        "t3_binary_qnd_holevo_ceiling_bits": 1,
+        "t3_matching_bounds_withdrawn": True,
+        "t3_momentum_diffusion_exact": True,
         "t3_nbar16_d26_fock_over_dvr_gain": f"{gain_ratio:.2e}",
         "t3_noncomm_ref_diff": f"{cpp['theorem3_homodyne_linear']['noncommuting_ref_fock16_diff']:.3e}",
-        "t3_poisson_holevo_rows": len(t3["poisson_vs_weyl_holevo_80dps"]),
+        "t3_poisson_weyl_rows": len(t3["poisson_vs_weyl_heuristic_80dps"]),
     }
 
 
@@ -338,10 +389,36 @@ def check_theorem5(certs: dict, cpp: dict) -> dict:
             assert float(row["C_q_bits"]) < float(row["C_mu_bits"])
             assert float(row["tail_after_d4"]) < 1e-6
 
-    # Check Bernstein radius at n=0: c = 5/3, rho = c + sqrt(c^2 - 1) = 3
+    # Check full-[0,1] n=0 Bernstein radius (3.0) and note inf_n rho_n([0,1]) = 1.0
     rho_exp = mp.iv.mpf(5) / 3 + mp.iv.sqrt((mp.iv.mpf(5) / 3) ** 2 - 1)
     assert abs(mp.mpf(rho_exp._mpi_[0]) - mp.mpf(3)) < mp.mpf("1e-30")
-    assert abs(mp.mpf(t5["bernstein_rho_n0_iv"]["lo"]) - mp.mpf(3)) < mp.mpf("1e-25")
+    assert abs(mp.mpf(t5["bernstein_rho_n0_on_0_1_iv"]["lo"]) - mp.mpf(3)) < mp.mpf("1e-25")
+    assert abs(float(t5["inf_rho_n_on_0_1"]) - 1.0) < 1e-12
+
+    # Independently verify uniform Bernstein radius on reachable posterior interval [p0, 1]
+    rc_list = t5["uniform_bernstein_on_reachable_interval"]
+    assert len(rc_list) == 2
+    rho08_str = ""
+    for rc in rc_list:
+        p0_iv, a_iv, b_iv = mp.iv.mpf(rc["p0"]), mp.iv.mpf(rc["a"]), mp.iv.mpf(rc["b"])
+        tp_iv = mp.iv.mpf(1) + 2 * (1 - a_iv) / ((a_iv - b_iv) * (1 - p0_iv))
+        tm_iv = (1 + p0_iv) / (1 - p0_iv)
+        tstar_iv = tp_iv if float(tp_iv.b) <= float(tm_iv.a) else tm_iv
+        rhostar_iv = tstar_iv + mp.iv.sqrt(tstar_iv**2 - 1)
+        assert abs(mp.mpf(rhostar_iv._mpi_[0]) - mp.mpf(rc["rho_star_iv"]["lo"])) < mp.mpf("1e-25")
+        assert float(rhostar_iv.a) > 1.0
+        assert rc["min_rho_n_first40_ge_rho_star"] is True
+        if rc["a"] == "0.8" and rc["b"] == "0.2":
+            rho08_str = rc["rho_star_iv"]["lo"][:12]
+
+    assert t5["global_kraus_completeness_exact"] is True
+    cptp_rows = t5["cptp_completion_T8_check"]
+    assert len(cptp_rows) == 3
+    for crow in cptp_rows:
+        assert crow["bounds_satisfied"] is True
+        assert float(crow["cptp_completeness_defect"]) < 1e-20
+        assert float(crow["tv_T8"]) <= float(crow["tv_bound_T8"])
+        assert float(crow["expected_w_err_T8"]) <= float(crow["expected_w_bound_T8"])
 
     for row in cpp["theorem5_renewal"]:
         assert row["gram_unitary_defect"] < 1e-13
@@ -352,8 +429,10 @@ def check_theorem5(certs: dict, cpp: dict) -> dict:
         assert row["readout_max_err_d2_d3_d4"][2] <= row["readout_max_err_d2_d3_d4"][0] + 1e-9
 
     return {
+        "t5_bernstein_rho_n0_on_0_1": "3.0",
+        "t5_cptp_T8_bound_ok": True,
+        "t5_reachable_rho_star_08_02": rho08_str,
         "t5_renewal_cases_cpp": len(cpp["theorem5_renewal"]),
-        "t5_bernstein_rho_n0": "3.0",
     }
 
 

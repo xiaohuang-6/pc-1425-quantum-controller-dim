@@ -108,7 +108,29 @@
         ],
         "unique_nonzero_diffs": true
       }
-    ]
+    ],
+    "sidon_unit_pulse_M7": {
+      "M": 7,
+      "dC": 3,
+      "distinct_overlap_sq_exact": true,
+      "distinct_overlap_sq_val": "2/9",
+      "fc_equals_I7_minus_9_14_proj": true,
+      "mean_drive_exact": true,
+      "pts": [
+        0,
+        1,
+        3
+      ],
+      "var_at_j0": "0",
+      "vars_at_j1_to_6": [
+        "1/14",
+        "1/14",
+        "1/14",
+        "1/14",
+        "1/14",
+        "1/14"
+      ]
+    }
   },
   "theorem2": {
     "dirichlet_sidelobes_80dps": [
@@ -338,95 +360,54 @@
           }
         }
       }
-    ]
+    ],
+    "isolated_return_port_channel_check": {
+      "o1_equals_target": true,
+      "o2_01_real_part": "-19208/15625",
+      "o2_matches_udot_and_varF": true,
+      "real_part_equals_minus_8_varF": true,
+      "varF_exact": "2401/15625"
+    }
   },
   "theorem3": {
+    "binary_qnd_holevo_ceiling_bits": 1.0,
+    "heisenberg_dp2_interior_exact": true,
+    "heisenberg_dp_interior_exact": true,
     "heisenberg_dx2_interior_exact": true,
     "heisenberg_dx_interior_exact": true,
-    "poisson_vs_weyl_holevo_80dps": [
+    "matching_plant_channel_bounds_withdrawn": true,
+    "poisson_vs_weyl_heuristic_80dps": [
       {
         "d_fock_poisson_2tail_1e4": 15,
-        "holevo_bits_iv": {
-          "hi": "2.04373142062516970412703300541",
-          "lo": "2.04373142062516970412703300541",
-          "width": "8.434e-81"
-        },
-        "holevo_dim_sqrt_1pSNR_iv": {
-          "hi": "4.12310562561766054982140985597",
-          "lo": "4.12310562561766054982140985597",
-          "width": "8.434e-81"
-        },
         "nbar": 4,
-        "snr_exact": 16,
-        "weyl_strip_estimate_1e4": "13.757"
+        "weyl_strip_heuristic_1e4": "13.757"
       },
       {
         "d_fock_poisson_2tail_1e4": 24,
-        "holevo_bits_iv": {
-          "hi": "2.60472668281447489092890208881",
-          "lo": "2.60472668281447489092890208881",
-          "width": "1.265e-80"
-        },
-        "holevo_dim_sqrt_1pSNR_iv": {
-          "hi": "6.0827625302982196889996842452",
-          "lo": "6.0827625302982196889996842452",
-          "width": "8.434e-81"
-        },
         "nbar": 9,
-        "snr_exact": 36,
-        "weyl_strip_estimate_1e4": "16.489"
+        "weyl_strip_heuristic_1e4": "16.489"
       },
       {
         "d_fock_poisson_2tail_1e4": 35,
-        "holevo_bits_iv": {
-          "hi": "3.01118390651422725413356604187",
-          "lo": "3.01118390651422725413356604187",
-          "width": "1.687e-80"
-        },
-        "holevo_dim_sqrt_1pSNR_iv": {
-          "hi": "8.0622577482985496523666132303",
-          "lo": "8.0622577482985496523666132303",
-          "width": "1.687e-80"
-        },
         "nbar": 16,
-        "snr_exact": 64,
-        "weyl_strip_estimate_1e4": "19.222"
+        "weyl_strip_heuristic_1e4": "19.222"
       },
       {
         "d_fock_poisson_2tail_1e4": 48,
-        "holevo_bits_iv": {
-          "hi": "3.32910574137589736858582955675",
-          "lo": "3.32910574137589736858582955675",
-          "width": "1.687e-80"
-        },
-        "holevo_dim_sqrt_1pSNR_iv": {
-          "hi": "10.0498756211208902702192649128",
-          "lo": "10.0498756211208902702192649128",
-          "width": "1.687e-80"
-        },
         "nbar": 25,
-        "snr_exact": 100,
-        "weyl_strip_estimate_1e4": "21.954"
+        "weyl_strip_heuristic_1e4": "21.954"
       },
       {
         "d_fock_poisson_2tail_1e4": 142,
-        "holevo_bits_iv": {
-          "hi": "4.32372921322746014892300906577",
-          "lo": "4.32372921322746014892300906577",
-          "width": "2.530e-80"
-        },
-        "holevo_dim_sqrt_1pSNR_iv": {
-          "hi": "20.0249843945007857276972121483",
-          "lo": "20.0249843945007857276972121483",
-          "width": "3.374e-80"
-        },
         "nbar": 100,
-        "snr_exact": 400,
-        "weyl_strip_estimate_1e4": "35.616"
+        "weyl_strip_heuristic_1e4": "35.616"
       }
     ],
     "return_port_dZ_interior_exact": true,
+    "return_port_dp2_diffusion_exact": true,
+    "return_port_p_backaction_zero": true,
     "return_port_x_backaction_zero": true,
+    "withdrawal_note": "Matching plant-channel upper/lower dimension bounds withdrawn in revision 1: binary QND carries <=1 bit, plant recovery must be proved, and Weyl strip is an open-loop (mu=0) Gaussian-envelope heuristic without a finite-horizon diamond-norm bound.",
     "wm_limit_nbar_expr": "2*lam/gam"
   },
   "theorem4": {
@@ -694,12 +675,12 @@
     "riccati_residual_zero": true
   },
   "theorem5": {
-    "bernstein_min_c_n0": {
+    "bernstein_min_c_n0_on_0_1": {
       "hi": "1.66666666666666666666666666667",
       "lo": "1.66666666666666666666666666667",
       "width": "4.217e-81"
     },
-    "bernstein_rho_n0_iv": {
+    "bernstein_rho_n0_on_0_1_iv": {
       "hi": "3.0",
       "lo": "3.0",
       "width": "1.687e-80"
@@ -750,6 +731,98 @@
         "p0": "0.5"
       }
     ],
-    "note": "For n>=1 ratios approach inf or 1; singular w endpoints lie outside [0,1] when p0 in (0,1), yielding geometric eigenvalue decay."
+    "cptp_completion_T8_check": [
+      {
+        "bounds_satisfied": true,
+        "cptp_completeness_defect": "0.000e+00",
+        "dC": 2,
+        "eps_d_max_k30": "5.464645e-03",
+        "expected_w_bound_T8": "1.409287e+00",
+        "expected_w_err_T8": "3.133222e-03",
+        "tv_T8": "6.601387e-03",
+        "tv_bound_T8": "1.391072e-01"
+      },
+      {
+        "bounds_satisfied": true,
+        "cptp_completeness_defect": "0.000e+00",
+        "dC": 3,
+        "eps_d_max_k30": "5.387643e-05",
+        "expected_w_bound_T8": "1.389429e-02",
+        "expected_w_err_T8": "1.897336e-05",
+        "tv_T8": "4.619526e-05",
+        "tv_bound_T8": "1.371470e-03"
+      },
+      {
+        "bounds_satisfied": true,
+        "cptp_completeness_defect": "0.000e+00",
+        "dC": 4,
+        "eps_d_max_k30": "4.486684e-08",
+        "expected_w_bound_T8": "1.157079e-05",
+        "expected_w_err_T8": "1.197466e-08",
+        "tv_T8": "1.700999e-08",
+        "tv_bound_T8": "1.142123e-06"
+      }
+    ],
+    "global_kraus_completeness_exact": true,
+    "inf_rho_n_on_0_1": "1.0",
+    "note": "On [0,1] branch points approach 0^- so inf_n rho_n = 1; on the reachable range [p0,1] all branch points stay uniformly separated with rho_* = min(rho_+, rho_-) > 1, giving O(log(T/((a-b)eps))) uniform-in-M CPTP record TV and expected posterior readout bounds.",
+    "uniform_bernstein_on_reachable_interval": [
+      {
+        "W_sum_at_rho_tilde": "2.06188282306815",
+        "a": "0.8",
+        "b": "0.2",
+        "chebyshev_eps_bounds": {
+          "d16": "9.011819e-10",
+          "d4": "1.500031e-02",
+          "d8": "5.874951e-05"
+        },
+        "min_rho_n_first40_ge_rho_star": true,
+        "p0": "0.5",
+        "rho_star_iv": {
+          "hi": "4.44151844011225288799926236296",
+          "lo": "4.44151844011225288799926236296",
+          "width": "5.060e-80"
+        },
+        "rho_tilde": "3.997366596101028",
+        "t_minus_iv": {
+          "hi": "3.0",
+          "lo": "3.0",
+          "width": "0.000e+00"
+        },
+        "t_plus_iv": {
+          "hi": "2.33333333333333333333333333333",
+          "lo": "2.33333333333333333333333333333",
+          "width": "1.687e-80"
+        }
+      },
+      {
+        "W_sum_at_rho_tilde": "1.914141762933865",
+        "a": "0.9",
+        "b": "0.5",
+        "chebyshev_eps_bounds": {
+          "d16": "1.501297e-08",
+          "d4": "3.095618e-02",
+          "d8": "2.432132e-04"
+        },
+        "min_rho_n_first40_ge_rho_star": true,
+        "p0": "0.5",
+        "rho_star_iv": {
+          "hi": "3.73205080756887729352744634151",
+          "lo": "3.73205080756887729352744634151",
+          "width": "4.217e-80"
+        },
+        "rho_tilde": "3.35884572681199",
+        "t_minus_iv": {
+          "hi": "3.0",
+          "lo": "3.0",
+          "width": "0.000e+00"
+        },
+        "t_plus_iv": {
+          "hi": "2.0",
+          "lo": "2.0",
+          "width": "1.687e-80"
+        }
+      }
+    ]
   }
 }

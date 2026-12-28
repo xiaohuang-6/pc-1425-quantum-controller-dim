@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run 22 real math, code, audit, and manifest tamper tests on PC-1425."""
+"""Run 26 real math, code, audit, and manifest tamper tests on PC-1425."""
 from __future__ import annotations
 
 import json
@@ -61,13 +61,18 @@ def main() -> None:
         ("t2_dirichlet_lo_shifted", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem2"]["dirichlet_sidelobes_80dps"][0]["max_sidelobe_iv"].__setitem__("lo", "0.999999"))),
         ("t2_trigger_zero_eps", "math", lambda d: edit_json(d / "data/cpp_results.json", lambda j: j["theorem2_threshold"]["approx_unitary_trigger"][0].__setitem__("eps_min_unitary_opt", 0.0))),
         ("t3_heisenberg_flag_false", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem3"].__setitem__("return_port_x_backaction_zero", False))),
-        ("t3_poisson_cutoff_too_small", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem3"]["poisson_vs_weyl_holevo_80dps"][0].__setitem__("d_fock_poisson_2tail_1e4", 5))),
+        ("t3_poisson_cutoff_too_small", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem3"]["poisson_vs_weyl_heuristic_80dps"][0].__setitem__("d_fock_poisson_2tail_1e4", 5))),
         ("t3_dvr_gain_broken", "math", lambda d: edit_json(d / "data/cpp_results.json", lambda j: j["theorem3_homodyne_linear"]["qnd_branch_nbar16"][-1].__setitem__("dvr_dx", 1.0))),
         ("t4_lambda_c_wrong", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem4"].__setitem__("critical_Lambda_c", "1/2"))),
         ("t4_wonham_arb_corrupted", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem4"]["mse_table_80dps"][0]["V_Wonham_arb80"].__setitem__("mid", "0.5"))),
         ("t4_dolinar_wrong", "math", lambda d: edit_json(d / "data/cpp_results.json", lambda j: j["theorem4_wonham"][2].__setitem__("V_dolinar_d2", 0.05))),
-        ("t5_bernstein_rho_wrong", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem5"]["bernstein_rho_n0_iv"].__setitem__("lo", "2.0"))),
+        ("t5_bernstein_rho_wrong", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem5"]["uniform_bernstein_on_reachable_interval"][0]["rho_star_iv"].__setitem__("lo", "2.0"))),
         ("audit_flag_flipped", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["primary_source_audit"]["checked_by_calculation"][0].__setitem__("discrepancy_flagged", False))),
+        # Revision-1 tamper tests
+        ("t1_unit_pulse_var0_corrupted", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem1"]["sidon_unit_pulse_M7"].__setitem__("var_at_j0", "1/14"))),
+        ("t2_isolated_ret_real_corrupted", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem2"]["isolated_return_port_channel_check"].__setitem__("o2_01_real_part", "0"))),
+        ("t3_momentum_diffusion_flag_false", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem3"].__setitem__("return_port_dp2_diffusion_exact", False))),
+        ("t5_cptp_bound_flag_false", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem5"]["cptp_completion_T8_check"][0].__setitem__("bounds_satisfied", False))),
     ]
 
     rejected = 0
