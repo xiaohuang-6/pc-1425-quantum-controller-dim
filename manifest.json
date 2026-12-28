@@ -1,0 +1,66 @@
+{
+  "files": {
+    "LICENSE": {
+      "bytes": 451,
+      "sha256": "9290c712c8091c2477c1e16a5dfa0ac200354e6783d9d3da82d03a8381ff807a"
+    },
+    "README.md": {
+      "bytes": 9260,
+      "sha256": "6b4f03b33a5ea3e19bf667b8e6a4e826af24498bb8ef5a0a24981248f3d07ced"
+    },
+    "check_output.txt": {
+      "bytes": 1301,
+      "sha256": "d7c2819fa53f38710b01d30b9c4ce29c8a8a86a52ac036afa87a111a2e9c67bb"
+    },
+    "cpp/controller_dim_solver.cpp": {
+      "bytes": 63375,
+      "sha256": "a3437e7cb6b6031165064e74cf22abe4a7d1d2a52961ef172ef3236bf5f25a9c"
+    },
+    "data/certificates.json": {
+      "bytes": 23194,
+      "sha256": "36ec20a032298444e2add73f63803621d74a34348b38f61c296001fc40744169"
+    },
+    "data/cpp_results.json": {
+      "bytes": 13274,
+      "sha256": "ed5a3386eac2e0a7a97507447f032add6f5a641f3dacfe0451076573200cb4a5"
+    },
+    "generate_certificates.py": {
+      "bytes": 28966,
+      "sha256": "c3f5a4e07f8d183b71184d24a8a5de925f5a9e8735a4d683a50e53565eb808da"
+    },
+    "log.md": {
+      "bytes": 4080,
+      "sha256": "6d4fcd24fc47b468bd111e4c19a5591a878b56e75914636aa9c767ad059dc23c"
+    },
+    "proof.md": {
+      "bytes": 33920,
+      "sha256": "d3fff7877d7c14f8406992ecbb2e6d66683d564ac10c824f6fb1abbe93fde6be"
+    },
+    "sources.md": {
+      "bytes": 5959,
+      "sha256": "e9b808046b1f8c4f8885fec19d842e00a4105917678624dccc415e22368cc170"
+    },
+    "summary.json": {
+      "bytes": 691,
+      "sha256": "1ef59ad605902e128afc2cf7fdad9fc3bcd94af1130216d46988172e8bba77c2"
+    },
+    "tamper_test.py": {
+      "bytes": 5943,
+      "sha256": "f4a6ba59701cfa914b9751154d64e2d6ebe483f86410fe65649bdd8cdd155e9e"
+    },
+    "trace/events.jsonl": {
+      "bytes": 121108,
+      "sha256": "4b19bb14a6eebeeb068456ef726fd79a1178185c6fb45622a5ca106712a1f9d5"
+    },
+    "verify.py": {
+      "bytes": 20461,
+      "sha256": "54cf36f5e6491144a04314a9ecfb437e9f10c1d98d3232b803d25aa87b2ef089"
+    },
+    "verify.sh": {
+      "bytes": 241,
+      "sha256": "223274399670956599f63dde32d8a64979c941f09a0df236eabfda2e64381d70"
+    }
+  },
+  "problem": "PC-001425",
+  "schema": "pc-manifest/1"
+}

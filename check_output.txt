@@ -1,0 +1,23 @@
+PC-1425 VERIFICATION PASSED
+  audit_checks_passed: 6
+  audit_discrepancies_flagged: 3
+  cpp_live_match: True
+  cpp_schema: pc-1425-cpp/1
+  manifest_files_ok: 15
+  python_O_refused_guard_active: True
+  t1_impedances_checked: 4
+  t1_sidon_cases_checked: 3
+  t1_tau2_coeff_verified: 4.0
+  t2_dirichlet_cases: 7
+  t2_filtration_cases: 3
+  t2_unitary_trigger_cases: 21
+  t3_nbar16_d26_fock_over_dvr_gain: 3.14e+07
+  t3_noncomm_ref_diff: 1.099e-07
+  t3_poisson_holevo_rows: 5
+  t4_arb80_rows: 8
+  t4_cpp_exact_d2_and_dolinar: 5
+  t4_dolinar_crossover_won: 0.7444776806
+  t4_lambda_c_exact: 1/4
+  t5_bernstein_rho_n0: 3.0
+  t5_renewal_cases_cpp: 4
+SUMMARY_JSON={"audit_checks_passed": 6, "audit_discrepancies_flagged": 3, "cpp_live_match": true, "cpp_schema": "pc-1425-cpp/1", "manifest_files_ok": 15, "python_O_refused_guard_active": true, "t1_impedances_checked": 4, "t1_sidon_cases_checked": 3, "t1_tau2_coeff_verified": 4.0, "t2_dirichlet_cases": 7, "t2_filtration_cases": 3, "t2_unitary_trigger_cases": 21, "t3_nbar16_d26_fock_over_dvr_gain": "3.14e+07", "t3_noncomm_ref_diff": "1.099e-07", "t3_poisson_holevo_rows": 5, "t4_arb80_rows": 8, "t4_cpp_exact_d2_and_dolinar": 5, "t4_dolinar_crossover_won": "0.7444776806", "t4_lambda_c_exact": "1/4", "t5_bernstein_rho_n0": "3.0", "t5_renewal_cases_cpp": 4}
