@@ -731,6 +731,7 @@
         "p0": "0.5"
       }
     ],
+    "causal_instrument_incoming_record_claims_withdrawn": true,
     "cptp_completion_T8_check": [
       {
         "bounds_satisfied": true,
@@ -763,9 +764,45 @@
         "tv_bound_T8": "1.142123e-06"
       }
     ],
+    "exact_2state_hmm_record_generator_check": {
+      "all_256_words_exact_match": true,
+      "column_sums_equal_1": true,
+      "k0_separately_tp": false,
+      "k1_separately_tp": false,
+      "n_hidden_states": 2
+    },
     "global_kraus_completeness_exact": true,
     "inf_rho_n_on_0_1": "1.0",
-    "note": "On [0,1] branch points approach 0^- so inf_n rho_n = 1; on the reachable range [p0,1] all branch points stay uniformly separated with rho_* = min(rho_+, rho_-) > 1, giving O(log(T/((a-b)eps))) uniform-in-M CPTP record TV and expected posterior readout bounds.",
+    "note": "Revision 2: K0, K1 (and Kt0, R, Kt1) are not separately trace-preserving, so the causal-state instrument is strictly a record generator (for which {A,B} is an exact 2-state HMM); incoming-record, controller-dimension, and Theorem 2 comparison claims for it are withdrawn. Proposition 5.1 gives a separately TP diagonal-CPTP clamping controller.",
+    "separately_tp_clamping_controller_check": [
+      {
+        "T0_separately_tp": true,
+        "T1_separately_tp": true,
+        "d": 4,
+        "exp_bound_exact": "1/64",
+        "max_err_ages_0_to_25_le_bound": true,
+        "one_minus_w_d_minus_1_exact": "1/65",
+        "one_minus_w_float": "1.538462e-02"
+      },
+      {
+        "T0_separately_tp": true,
+        "T1_separately_tp": true,
+        "d": 6,
+        "exp_bound_exact": "1/1024",
+        "max_err_ages_0_to_25_le_bound": true,
+        "one_minus_w_d_minus_1_exact": "1/1025",
+        "one_minus_w_float": "9.756098e-04"
+      },
+      {
+        "T0_separately_tp": true,
+        "T1_separately_tp": true,
+        "d": 11,
+        "exp_bound_exact": "1/1048576",
+        "max_err_ages_0_to_25_le_bound": true,
+        "one_minus_w_d_minus_1_exact": "1/1048577",
+        "one_minus_w_float": "9.536734e-07"
+      }
+    ],
     "uniform_bernstein_on_reachable_interval": [
       {
         "W_sum_at_rho_tilde": "2.06188282306815",

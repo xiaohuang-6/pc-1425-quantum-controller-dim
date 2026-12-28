@@ -24,7 +24,10 @@
   "t4_dolinar_crossover_won": "0.7444776806",
   "t4_lambda_c_exact": "1/4",
   "t5_bernstein_rho_n0_on_0_1": "3.0",
+  "t5_causal_instrument_input_controller_withdrawn": true,
+  "t5_clamping_sep_tp_checked": true,
   "t5_cptp_T8_bound_ok": true,
+  "t5_exact_2state_hmm_checked": true,
   "t5_reachable_rho_star_08_02": "4.4415184401",
   "t5_renewal_cases_cpp": 4
 }

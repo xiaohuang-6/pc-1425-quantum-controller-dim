@@ -412,6 +412,51 @@ def check_theorem5(certs: dict, cpp: dict) -> dict:
             rho08_str = rc["rho_star_iv"]["lo"][:12]
 
     assert t5["global_kraus_completeness_exact"] is True
+    assert t5["causal_instrument_incoming_record_claims_withdrawn"] is True
+
+    # Independently verify Revision-2 exact 2-state HMM equivalence & non-separate TP of K0, K1
+    hm = t5["exact_2state_hmm_record_generator_check"]
+    assert hm["n_hidden_states"] == 2
+    assert hm["column_sums_equal_1"] is True
+    assert hm["all_256_words_exact_match"] is True
+    assert hm["k0_separately_tp"] is False
+    assert hm["k1_separately_tp"] is False
+    p0_q, a_q, b_q = sp.Rational(1, 2), sp.Rational(4, 5), sp.Rational(1, 5)
+    M0_q = sp.Matrix([[a_q, 0], [0, b_q]])
+    M1_q = sp.Matrix([[(1 - a_q) * p0_q, (1 - b_q) * p0_q],
+                      [(1 - a_q) * (1 - p0_q), (1 - b_q) * (1 - p0_q)]])
+    wk_q = lambda k: (p0_q * a_q**k) / (p0_q * a_q**k + (1 - p0_q) * b_q**k)
+    for mask in range(256):
+        age = 0
+        p_ren = sp.Rational(1)
+        vh = sp.Matrix([p0_q, 1 - p0_q])
+        for t in range(8):
+            bit = (mask >> t) & 1
+            p1_k = wk_q(age) * (1 - a_q) + (1 - wk_q(age)) * (1 - b_q)
+            if bit == 1:
+                p_ren *= p1_k; age = 0; vh = M1_q * vh
+            else:
+                p_ren *= (1 - p1_k); age += 1; vh = M0_q * vh
+        assert p_ren == vh[0] + vh[1]
+
+    # Independently verify Proposition 5.1 separately TP clamping controller
+    cl_rows = t5["separately_tp_clamping_controller_check"]
+    assert len(cl_rows) == 3
+    for cl in cl_rows:
+        d_cl = cl["d"]
+        assert cl["T0_separately_tp"] is True
+        assert cl["T1_separately_tp"] is True
+        assert cl["max_err_ages_0_to_25_le_bound"] is True
+        omw = sp.simplify(1 - wk_q(d_cl - 1))
+        ebd = sp.simplify(((1 - p0_q) / p0_q) * (b_q / a_q) ** (d_cl - 1))
+        assert sp.Rational(cl["one_minus_w_d_minus_1_exact"]) == omw
+        assert sp.Rational(cl["exp_bound_exact"]) == ebd
+        assert omw <= ebd
+        if d_cl == 6:
+            assert omw < sp.Rational(1, 1000)
+        if d_cl == 11:
+            assert omw < sp.Rational(1, 1000000)
+
     cptp_rows = t5["cptp_completion_T8_check"]
     assert len(cptp_rows) == 3
     for crow in cptp_rows:
@@ -430,7 +475,10 @@ def check_theorem5(certs: dict, cpp: dict) -> dict:
 
     return {
         "t5_bernstein_rho_n0_on_0_1": "3.0",
+        "t5_causal_instrument_input_controller_withdrawn": True,
+        "t5_clamping_sep_tp_checked": True,
         "t5_cptp_T8_bound_ok": True,
+        "t5_exact_2state_hmm_checked": True,
         "t5_reachable_rho_star_08_02": rho08_str,
         "t5_renewal_cases_cpp": len(cpp["theorem5_renewal"]),
     }

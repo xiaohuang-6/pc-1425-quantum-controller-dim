@@ -741,6 +741,79 @@ def cert_theorem5() -> dict:
     finally:
         mp.mp.dps = old_dps
 
+    # Revision 2: verify exact 2-state HMM {A,B} matches renewal law on ALL 2^8 = 256 words
+    # Column-stochastic M0 = diag(a, b), M1 = [[(1-a)p0, (1-b)p0], [(1-a)(1-p0), (1-b)(1-p0)]]
+    p0_q, a_q, b_q = sp.Rational(1, 2), sp.Rational(4, 5), sp.Rational(1, 5)
+    M0_q = sp.Matrix([[a_q, 0], [0, b_q]])
+    M1_q = sp.Matrix([[(1 - a_q) * p0_q, (1 - b_q) * p0_q],
+                      [(1 - a_q) * (1 - p0_q), (1 - b_q) * (1 - p0_q)]])
+    col_sums_ok = (all(M0_q[0, c] + M0_q[1, c] + M1_q[0, c] + M1_q[1, c] == 1 for c in range(2)))
+    v0_q = sp.Matrix([p0_q, 1 - p0_q])
+    hmm_match_ok = True
+    def wk_q(k):
+        return (p0_q * a_q**k) / (p0_q * a_q**k + (1 - p0_q) * b_q**k)
+    for mask in range(256):
+        age = 0
+        p_ren = sp.Rational(1)
+        v_h = v0_q
+        for t in range(8):
+            bit = (mask >> t) & 1
+            p1_k = wk_q(age) * (1 - a_q) + (1 - wk_q(age)) * (1 - b_q)
+            if bit == 1:
+                p_ren *= p1_k
+                age = 0
+                v_h = M1_q * v_h
+            else:
+                p_ren *= (1 - p1_k)
+                age += 1
+                v_h = M0_q * v_h
+        if p_ren != v_h[0] + v_h[1]:
+            hmm_match_ok = False
+            break
+    # Also verify K0^dag K0 != I and K1^dag K1 != I individually (only their sum equals I)
+    k0_alone_tp = all(sp.simplify(e) == 0 for e in (K0_s.H * K0_s - sp.eye(N_k)))
+    k1_alone_tp = all(sp.simplify(e) == 0 for e in (K1_s.H * K1_s - sp.eye(N_k)))
+    hmm_check = {
+        "n_hidden_states": 2,
+        "column_sums_equal_1": bool(col_sums_ok),
+        "all_256_words_exact_match": bool(hmm_match_ok),
+        "k0_separately_tp": bool(k0_alone_tp),
+        "k1_separately_tp": bool(k1_alone_tp),
+    }
+
+    # Revision 2: Proposition 5.1 separately trace-preserving classical (diagonal CPTP) clamping controller
+    clamp_rows = []
+    for d_cl in [4, 6, 11]:
+        # Verify separate Kraus completeness sum_alpha K_{0,alpha}^dag K_{0,alpha} = I_d and same for bit 1
+        S0_cl = sp.zeros(d_cl, d_cl)
+        for k in range(d_cl - 1):
+            E = sp.zeros(d_cl, d_cl)
+            E[k + 1, k] = 1
+            S0_cl += E.H * E
+        E_last = sp.zeros(d_cl, d_cl)
+        E_last[d_cl - 1, d_cl - 1] = 1
+        S0_cl += E_last.H * E_last
+        S1_cl = sp.zeros(d_cl, d_cl)
+        for k in range(d_cl):
+            E = sp.zeros(d_cl, d_cl)
+            E[0, k] = 1
+            S1_cl += E.H * E
+        t0_tp_ok = (S0_cl == sp.eye(d_cl))
+        t1_tp_ok = (S1_cl == sp.eye(d_cl))
+        one_minus_wd = sp.simplify(1 - wk_q(d_cl - 1))
+        exp_bd = sp.simplify(((1 - p0_q) / p0_q) * (b_q / a_q) ** (d_cl - 1))
+        # Check exact worst-case error over all 2^8 words (starting at age 0) and tail ages up to 25
+        max_err_t25 = max(abs(wk_q(k) - wk_q(min(k, d_cl - 1))) for k in range(26))
+        clamp_rows.append({
+            "d": d_cl,
+            "T0_separately_tp": bool(t0_tp_ok),
+            "T1_separately_tp": bool(t1_tp_ok),
+            "one_minus_w_d_minus_1_exact": str(one_minus_wd),
+            "exp_bound_exact": str(exp_bd),
+            "one_minus_w_float": f"{float(one_minus_wd):.6e}",
+            "max_err_ages_0_to_25_le_bound": bool(max_err_t25 <= one_minus_wd and one_minus_wd <= exp_bd),
+        })
+
     return {
         "cases_80dps": out_rows,
         "bernstein_min_c_n0_on_0_1": iv_str(c_val),
@@ -749,7 +822,10 @@ def cert_theorem5() -> dict:
         "uniform_bernstein_on_reachable_interval": reachable_certs,
         "global_kraus_completeness_exact": bool(global_kraus_ok),
         "cptp_completion_T8_check": cptp_rows,
-        "note": "On [0,1] branch points approach 0^- so inf_n rho_n = 1; on the reachable range [p0,1] all branch points stay uniformly separated with rho_* = min(rho_+, rho_-) > 1, giving O(log(T/((a-b)eps))) uniform-in-M CPTP record TV and expected posterior readout bounds.",
+        "causal_instrument_incoming_record_claims_withdrawn": True,
+        "exact_2state_hmm_record_generator_check": hmm_check,
+        "separately_tp_clamping_controller_check": clamp_rows,
+        "note": "Revision 2: K0, K1 (and Kt0, R, Kt1) are not separately trace-preserving, so the causal-state instrument is strictly a record generator (for which {A,B} is an exact 2-state HMM); incoming-record, controller-dimension, and Theorem 2 comparison claims for it are withdrawn. Proposition 5.1 gives a separately TP diagonal-CPTP clamping controller.",
     }
 
 

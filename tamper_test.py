@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run 26 real math, code, audit, and manifest tamper tests on PC-1425."""
+"""Run 28 real math, code, audit, and manifest tamper tests on PC-1425."""
 from __future__ import annotations
 
 import json
@@ -73,6 +73,9 @@ def main() -> None:
         ("t2_isolated_ret_real_corrupted", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem2"]["isolated_return_port_channel_check"].__setitem__("o2_01_real_part", "0"))),
         ("t3_momentum_diffusion_flag_false", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem3"].__setitem__("return_port_dp2_diffusion_exact", False))),
         ("t5_cptp_bound_flag_false", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem5"]["cptp_completion_T8_check"][0].__setitem__("bounds_satisfied", False))),
+        # Revision-2 tamper tests
+        ("t5_hmm_2state_match_false", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem5"]["exact_2state_hmm_record_generator_check"].__setitem__("all_256_words_exact_match", False))),
+        ("t5_clamping_bound_corrupted", "math", lambda d: edit_json(d / "data/certificates.json", lambda j: j["theorem5"]["separately_tp_clamping_controller_check"][1].__setitem__("one_minus_w_d_minus_1_exact", "1/2"))),
     ]
 
     rejected = 0
